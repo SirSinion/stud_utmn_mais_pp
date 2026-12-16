@@ -53,7 +53,11 @@ func Dial(key string) *grpc.ClientConn {
 }
 
 func Serve(server *grpc.Server) {
-	listener, err := net.Listen("tcp", ":50051")
+	addr := os.Getenv("GRPC_ADDR")
+	if addr == "" {
+		addr = ":50051"
+	}
+	listener, err := net.Listen("tcp", addr)
 	if err != nil {
 		log.Fatal(err)
 	}

@@ -1,0 +1,5 @@
+FROM scratch
+ARG SERVICE
+COPY bin/${SERVICE} /server
+USER 65532
+ENTRYPOINT ["/server"]
