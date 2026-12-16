@@ -5,11 +5,13 @@ option go_package = "cosmic/api";
 service Meta {
   rpc Register(Name) returns (Session);
   rpc Profile(Token) returns (Player);
+  rpc Leaders(Token) returns (Ranking);
 }
 service Lobby {
   rpc Create(Request) returns (Room);
   rpc Get(Request) returns (Room);
   rpc Join(Request) returns (Room);
+  rpc Leave(Request) returns (Room);
   rpc Start(Request) returns (State);
   rpc Close(Request) returns (Room);
 }
@@ -17,6 +19,7 @@ service Game {
   rpc Create(Room) returns (State);
   rpc Get(Request) returns (State);
   rpc Move(Request) returns (State);
+  rpc History(Request) returns (HistoryPage);
 }
 message Name { string name = 1; }
 message Token { string token = 1; }
@@ -32,3 +35,12 @@ message State {
   string winner = 4;
   int32 price = 5;
 }
+message Ranking { repeated Player players = 1; }
+message Turn {
+  int32 number = 1;
+  string player = 2;
+  string action = 3;
+  int32 energy = 4;
+  int32 signals = 5;
+}
+message HistoryPage { repeated Turn turns = 1; }
