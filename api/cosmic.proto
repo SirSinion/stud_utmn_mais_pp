@@ -1,0 +1,34 @@
+syntax = "proto3";
+package cosmic;
+option go_package = "cosmic/api";
+
+service Meta {
+  rpc Register(Name) returns (Session);
+  rpc Profile(Token) returns (Player);
+}
+service Lobby {
+  rpc Create(Request) returns (Room);
+  rpc Get(Request) returns (Room);
+  rpc Join(Request) returns (Room);
+  rpc Start(Request) returns (State);
+  rpc Close(Request) returns (Room);
+}
+service Game {
+  rpc Create(Room) returns (State);
+  rpc Get(Request) returns (State);
+  rpc Move(Request) returns (State);
+}
+message Name { string name = 1; }
+message Token { string token = 1; }
+message Player { string id = 1; string name = 2; int32 wins = 3; }
+message Session { string token = 1; Player player = 2; }
+message Request { string id = 1; string player = 2; string action = 3; }
+message Room { string id = 1; repeated string players = 2; bool started = 3; }
+message Ship { string player = 1; int32 energy = 2; int32 signals = 3; }
+message State {
+  string id = 1;
+  repeated Ship ships = 2;
+  int32 turn = 3;
+  string winner = 4;
+  int32 price = 5;
+}
