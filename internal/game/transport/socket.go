@@ -1,4 +1,4 @@
-package main
+package transport
 
 import (
 	"context"
@@ -8,12 +8,18 @@ import (
 	"cosmic/api"
 	"cosmic/internal/app"
 	"github.com/gorilla/websocket"
+	"github.com/redis/go-redis/v9"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
-func (g *server) socket(w http.ResponseWriter, r *http.Request) {
+type Socket struct {
+	Server
+	Redis *redis.Client
+}
+
+func (g Socket) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	up := websocket.Upgrader{CheckOrigin: func(r *http.Request) bool {
 		origin := r.Header.Get("Origin")
 		return origin == "" || origin == "http://localhost:8080" || origin == "http://127.0.0.1:8080"
@@ -31,11 +37,16 @@ func (g *server) socket(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithCancel(r.Context())
 	defer cancel()
-	id, err := app.Authenticate(ctx, g.redis, auth.Token)
+	id, err := app.Authenticate(ctx, g.Redis, auth.Token)
 	if err != nil {
 		return
 	}
 	req := &api.Request{Id: r.PathValue("id"), Player: id}
+	actions := readActions(ctx, c, cancel)
+	g.stream(ctx, c, req, auth.Token, actions)
+}
+
+func readActions(ctx context.Context, c *websocket.Conn, cancel context.CancelFunc) <-chan string {
 	actions := make(chan string)
 	go func() {
 		defer cancel()
@@ -52,6 +63,10 @@ func (g *server) socket(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}()
+	return actions
+}
+
+func (g Socket) stream(ctx context.Context, c *websocket.Conn, req *api.Request, token string, actions <-chan string) {
 	ticker := time.NewTicker(time.Second)
 	defer ticker.Stop()
 	last := int32(-1)
@@ -76,7 +91,7 @@ func (g *server) socket(w http.ResponseWriter, r *http.Request) {
 		case <-ticker.C:
 			state, err = g.Get(ctx, req)
 		case req.Action = <-actions:
-			if _, err = app.Authenticate(ctx, g.redis, auth.Token); err != nil {
+			if _, err = app.Authenticate(ctx, g.Redis, token); err != nil {
 				return
 			}
 			state, err = g.Move(ctx, req)

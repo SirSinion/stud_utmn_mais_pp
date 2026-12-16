@@ -21,6 +21,7 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	Meta_Register_FullMethodName = "/cosmic.Meta/Register"
 	Meta_Profile_FullMethodName  = "/cosmic.Meta/Profile"
+	Meta_Leaders_FullMethodName  = "/cosmic.Meta/Leaders"
 )
 
 // MetaClient is the client API for Meta service.
@@ -29,6 +30,7 @@ const (
 type MetaClient interface {
 	Register(ctx context.Context, in *Name, opts ...grpc.CallOption) (*Session, error)
 	Profile(ctx context.Context, in *Token, opts ...grpc.CallOption) (*Player, error)
+	Leaders(ctx context.Context, in *Token, opts ...grpc.CallOption) (*Ranking, error)
 }
 
 type metaClient struct {
@@ -59,12 +61,23 @@ func (c *metaClient) Profile(ctx context.Context, in *Token, opts ...grpc.CallOp
 	return out, nil
 }
 
+func (c *metaClient) Leaders(ctx context.Context, in *Token, opts ...grpc.CallOption) (*Ranking, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Ranking)
+	err := c.cc.Invoke(ctx, Meta_Leaders_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MetaServer is the server API for Meta service.
 // All implementations must embed UnimplementedMetaServer
 // for forward compatibility.
 type MetaServer interface {
 	Register(context.Context, *Name) (*Session, error)
 	Profile(context.Context, *Token) (*Player, error)
+	Leaders(context.Context, *Token) (*Ranking, error)
 	mustEmbedUnimplementedMetaServer()
 }
 
@@ -80,6 +93,9 @@ func (UnimplementedMetaServer) Register(context.Context, *Name) (*Session, error
 }
 func (UnimplementedMetaServer) Profile(context.Context, *Token) (*Player, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Profile not implemented")
+}
+func (UnimplementedMetaServer) Leaders(context.Context, *Token) (*Ranking, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Leaders not implemented")
 }
 func (UnimplementedMetaServer) mustEmbedUnimplementedMetaServer() {}
 func (UnimplementedMetaServer) testEmbeddedByValue()              {}
@@ -138,6 +154,24 @@ func _Meta_Profile_Handler(srv interface{}, ctx context.Context, dec func(interf
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Meta_Leaders_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Token)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MetaServer).Leaders(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Meta_Leaders_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MetaServer).Leaders(ctx, req.(*Token))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Meta_ServiceDesc is the grpc.ServiceDesc for Meta service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -153,6 +187,10 @@ var Meta_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "Profile",
 			Handler:    _Meta_Profile_Handler,
 		},
+		{
+			MethodName: "Leaders",
+			Handler:    _Meta_Leaders_Handler,
+		},
 	},
 	Streams:  []grpc.StreamDesc{},
 	Metadata: "api/cosmic.proto",
@@ -162,6 +200,7 @@ const (
 	Lobby_Create_FullMethodName = "/cosmic.Lobby/Create"
 	Lobby_Get_FullMethodName    = "/cosmic.Lobby/Get"
 	Lobby_Join_FullMethodName   = "/cosmic.Lobby/Join"
+	Lobby_Leave_FullMethodName  = "/cosmic.Lobby/Leave"
 	Lobby_Start_FullMethodName  = "/cosmic.Lobby/Start"
 	Lobby_Close_FullMethodName  = "/cosmic.Lobby/Close"
 )
@@ -173,6 +212,7 @@ type LobbyClient interface {
 	Create(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Room, error)
 	Get(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Room, error)
 	Join(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Room, error)
+	Leave(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Room, error)
 	Start(ctx context.Context, in *Request, opts ...grpc.CallOption) (*State, error)
 	Close(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Room, error)
 }
@@ -215,6 +255,16 @@ func (c *lobbyClient) Join(ctx context.Context, in *Request, opts ...grpc.CallOp
 	return out, nil
 }
 
+func (c *lobbyClient) Leave(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Room, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Room)
+	err := c.cc.Invoke(ctx, Lobby_Leave_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *lobbyClient) Start(ctx context.Context, in *Request, opts ...grpc.CallOption) (*State, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(State)
@@ -242,6 +292,7 @@ type LobbyServer interface {
 	Create(context.Context, *Request) (*Room, error)
 	Get(context.Context, *Request) (*Room, error)
 	Join(context.Context, *Request) (*Room, error)
+	Leave(context.Context, *Request) (*Room, error)
 	Start(context.Context, *Request) (*State, error)
 	Close(context.Context, *Request) (*Room, error)
 	mustEmbedUnimplementedLobbyServer()
@@ -262,6 +313,9 @@ func (UnimplementedLobbyServer) Get(context.Context, *Request) (*Room, error) {
 }
 func (UnimplementedLobbyServer) Join(context.Context, *Request) (*Room, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Join not implemented")
+}
+func (UnimplementedLobbyServer) Leave(context.Context, *Request) (*Room, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Leave not implemented")
 }
 func (UnimplementedLobbyServer) Start(context.Context, *Request) (*State, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Start not implemented")
@@ -344,6 +398,24 @@ func _Lobby_Join_Handler(srv interface{}, ctx context.Context, dec func(interfac
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Lobby_Leave_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(LobbyServer).Leave(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Lobby_Leave_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(LobbyServer).Leave(ctx, req.(*Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Lobby_Start_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Request)
 	if err := dec(in); err != nil {
@@ -400,6 +472,10 @@ var Lobby_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _Lobby_Join_Handler,
 		},
 		{
+			MethodName: "Leave",
+			Handler:    _Lobby_Leave_Handler,
+		},
+		{
 			MethodName: "Start",
 			Handler:    _Lobby_Start_Handler,
 		},
@@ -413,9 +489,10 @@ var Lobby_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	Game_Create_FullMethodName = "/cosmic.Game/Create"
-	Game_Get_FullMethodName    = "/cosmic.Game/Get"
-	Game_Move_FullMethodName   = "/cosmic.Game/Move"
+	Game_Create_FullMethodName  = "/cosmic.Game/Create"
+	Game_Get_FullMethodName     = "/cosmic.Game/Get"
+	Game_Move_FullMethodName    = "/cosmic.Game/Move"
+	Game_History_FullMethodName = "/cosmic.Game/History"
 )
 
 // GameClient is the client API for Game service.
@@ -425,6 +502,7 @@ type GameClient interface {
 	Create(ctx context.Context, in *Room, opts ...grpc.CallOption) (*State, error)
 	Get(ctx context.Context, in *Request, opts ...grpc.CallOption) (*State, error)
 	Move(ctx context.Context, in *Request, opts ...grpc.CallOption) (*State, error)
+	History(ctx context.Context, in *Request, opts ...grpc.CallOption) (*HistoryPage, error)
 }
 
 type gameClient struct {
@@ -465,6 +543,16 @@ func (c *gameClient) Move(ctx context.Context, in *Request, opts ...grpc.CallOpt
 	return out, nil
 }
 
+func (c *gameClient) History(ctx context.Context, in *Request, opts ...grpc.CallOption) (*HistoryPage, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(HistoryPage)
+	err := c.cc.Invoke(ctx, Game_History_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // GameServer is the server API for Game service.
 // All implementations must embed UnimplementedGameServer
 // for forward compatibility.
@@ -472,6 +560,7 @@ type GameServer interface {
 	Create(context.Context, *Room) (*State, error)
 	Get(context.Context, *Request) (*State, error)
 	Move(context.Context, *Request) (*State, error)
+	History(context.Context, *Request) (*HistoryPage, error)
 	mustEmbedUnimplementedGameServer()
 }
 
@@ -490,6 +579,9 @@ func (UnimplementedGameServer) Get(context.Context, *Request) (*State, error) {
 }
 func (UnimplementedGameServer) Move(context.Context, *Request) (*State, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Move not implemented")
+}
+func (UnimplementedGameServer) History(context.Context, *Request) (*HistoryPage, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method History not implemented")
 }
 func (UnimplementedGameServer) mustEmbedUnimplementedGameServer() {}
 func (UnimplementedGameServer) testEmbeddedByValue()              {}
@@ -566,6 +658,24 @@ func _Game_Move_Handler(srv interface{}, ctx context.Context, dec func(interface
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Game_History_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameServer).History(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Game_History_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameServer).History(ctx, req.(*Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Game_ServiceDesc is the grpc.ServiceDesc for Game service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -584,6 +694,10 @@ var Game_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Move",
 			Handler:    _Game_Move_Handler,
+		},
+		{
+			MethodName: "History",
+			Handler:    _Game_History_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
