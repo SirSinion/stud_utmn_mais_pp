@@ -477,6 +477,170 @@ func (x *State) GetPrice() int32 {
 	return 0
 }
 
+type Ranking struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Players       []*Player              `protobuf:"bytes,1,rep,name=players,proto3" json:"players,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Ranking) Reset() {
+	*x = Ranking{}
+	mi := &file_api_cosmic_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Ranking) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Ranking) ProtoMessage() {}
+
+func (x *Ranking) ProtoReflect() protoreflect.Message {
+	mi := &file_api_cosmic_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Ranking.ProtoReflect.Descriptor instead.
+func (*Ranking) Descriptor() ([]byte, []int) {
+	return file_api_cosmic_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *Ranking) GetPlayers() []*Player {
+	if x != nil {
+		return x.Players
+	}
+	return nil
+}
+
+type Turn struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Number        int32                  `protobuf:"varint,1,opt,name=number,proto3" json:"number,omitempty"`
+	Player        string                 `protobuf:"bytes,2,opt,name=player,proto3" json:"player,omitempty"`
+	Action        string                 `protobuf:"bytes,3,opt,name=action,proto3" json:"action,omitempty"`
+	Energy        int32                  `protobuf:"varint,4,opt,name=energy,proto3" json:"energy,omitempty"`
+	Signals       int32                  `protobuf:"varint,5,opt,name=signals,proto3" json:"signals,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Turn) Reset() {
+	*x = Turn{}
+	mi := &file_api_cosmic_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Turn) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Turn) ProtoMessage() {}
+
+func (x *Turn) ProtoReflect() protoreflect.Message {
+	mi := &file_api_cosmic_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Turn.ProtoReflect.Descriptor instead.
+func (*Turn) Descriptor() ([]byte, []int) {
+	return file_api_cosmic_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *Turn) GetNumber() int32 {
+	if x != nil {
+		return x.Number
+	}
+	return 0
+}
+
+func (x *Turn) GetPlayer() string {
+	if x != nil {
+		return x.Player
+	}
+	return ""
+}
+
+func (x *Turn) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
+func (x *Turn) GetEnergy() int32 {
+	if x != nil {
+		return x.Energy
+	}
+	return 0
+}
+
+func (x *Turn) GetSignals() int32 {
+	if x != nil {
+		return x.Signals
+	}
+	return 0
+}
+
+type HistoryPage struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Turns         []*Turn                `protobuf:"bytes,1,rep,name=turns,proto3" json:"turns,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HistoryPage) Reset() {
+	*x = HistoryPage{}
+	mi := &file_api_cosmic_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HistoryPage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HistoryPage) ProtoMessage() {}
+
+func (x *HistoryPage) ProtoReflect() protoreflect.Message {
+	mi := &file_api_cosmic_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HistoryPage.ProtoReflect.Descriptor instead.
+func (*HistoryPage) Descriptor() ([]byte, []int) {
+	return file_api_cosmic_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *HistoryPage) GetTurns() []*Turn {
+	if x != nil {
+		return x.Turns
+	}
+	return nil
+}
+
 var File_api_cosmic_proto protoreflect.FileDescriptor
 
 const file_api_cosmic_proto_rawDesc = "" +
@@ -510,20 +674,33 @@ const file_api_cosmic_proto_rawDesc = "" +
 	"\x05ships\x18\x02 \x03(\v2\f.cosmic.ShipR\x05ships\x12\x12\n" +
 	"\x04turn\x18\x03 \x01(\x05R\x04turn\x12\x16\n" +
 	"\x06winner\x18\x04 \x01(\tR\x06winner\x12\x14\n" +
-	"\x05price\x18\x05 \x01(\x05R\x05price2[\n" +
+	"\x05price\x18\x05 \x01(\x05R\x05price\"3\n" +
+	"\aRanking\x12(\n" +
+	"\aplayers\x18\x01 \x03(\v2\x0e.cosmic.PlayerR\aplayers\"\x80\x01\n" +
+	"\x04Turn\x12\x16\n" +
+	"\x06number\x18\x01 \x01(\x05R\x06number\x12\x16\n" +
+	"\x06player\x18\x02 \x01(\tR\x06player\x12\x16\n" +
+	"\x06action\x18\x03 \x01(\tR\x06action\x12\x16\n" +
+	"\x06energy\x18\x04 \x01(\x05R\x06energy\x12\x18\n" +
+	"\asignals\x18\x05 \x01(\x05R\asignals\"1\n" +
+	"\vHistoryPage\x12\"\n" +
+	"\x05turns\x18\x01 \x03(\v2\f.cosmic.TurnR\x05turns2\x86\x01\n" +
 	"\x04Meta\x12)\n" +
 	"\bRegister\x12\f.cosmic.Name\x1a\x0f.cosmic.Session\x12(\n" +
-	"\aProfile\x12\r.cosmic.Token\x1a\x0e.cosmic.Player2\xce\x01\n" +
+	"\aProfile\x12\r.cosmic.Token\x1a\x0e.cosmic.Player\x12)\n" +
+	"\aLeaders\x12\r.cosmic.Token\x1a\x0f.cosmic.Ranking2\xf6\x01\n" +
 	"\x05Lobby\x12'\n" +
 	"\x06Create\x12\x0f.cosmic.Request\x1a\f.cosmic.Room\x12$\n" +
 	"\x03Get\x12\x0f.cosmic.Request\x1a\f.cosmic.Room\x12%\n" +
-	"\x04Join\x12\x0f.cosmic.Request\x1a\f.cosmic.Room\x12'\n" +
+	"\x04Join\x12\x0f.cosmic.Request\x1a\f.cosmic.Room\x12&\n" +
+	"\x05Leave\x12\x0f.cosmic.Request\x1a\f.cosmic.Room\x12'\n" +
 	"\x05Start\x12\x0f.cosmic.Request\x1a\r.cosmic.State\x12&\n" +
-	"\x05Close\x12\x0f.cosmic.Request\x1a\f.cosmic.Room2|\n" +
+	"\x05Close\x12\x0f.cosmic.Request\x1a\f.cosmic.Room2\xad\x01\n" +
 	"\x04Game\x12%\n" +
 	"\x06Create\x12\f.cosmic.Room\x1a\r.cosmic.State\x12%\n" +
 	"\x03Get\x12\x0f.cosmic.Request\x1a\r.cosmic.State\x12&\n" +
-	"\x04Move\x12\x0f.cosmic.Request\x1a\r.cosmic.StateB\fZ\n" +
+	"\x04Move\x12\x0f.cosmic.Request\x1a\r.cosmic.State\x12/\n" +
+	"\aHistory\x12\x0f.cosmic.Request\x1a\x13.cosmic.HistoryPageB\fZ\n" +
 	"cosmic/apib\x06proto3"
 
 var (
@@ -538,45 +715,56 @@ func file_api_cosmic_proto_rawDescGZIP() []byte {
 	return file_api_cosmic_proto_rawDescData
 }
 
-var file_api_cosmic_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_api_cosmic_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_api_cosmic_proto_goTypes = []any{
-	(*Name)(nil),    // 0: cosmic.Name
-	(*Token)(nil),   // 1: cosmic.Token
-	(*Player)(nil),  // 2: cosmic.Player
-	(*Session)(nil), // 3: cosmic.Session
-	(*Request)(nil), // 4: cosmic.Request
-	(*Room)(nil),    // 5: cosmic.Room
-	(*Ship)(nil),    // 6: cosmic.Ship
-	(*State)(nil),   // 7: cosmic.State
+	(*Name)(nil),        // 0: cosmic.Name
+	(*Token)(nil),       // 1: cosmic.Token
+	(*Player)(nil),      // 2: cosmic.Player
+	(*Session)(nil),     // 3: cosmic.Session
+	(*Request)(nil),     // 4: cosmic.Request
+	(*Room)(nil),        // 5: cosmic.Room
+	(*Ship)(nil),        // 6: cosmic.Ship
+	(*State)(nil),       // 7: cosmic.State
+	(*Ranking)(nil),     // 8: cosmic.Ranking
+	(*Turn)(nil),        // 9: cosmic.Turn
+	(*HistoryPage)(nil), // 10: cosmic.HistoryPage
 }
 var file_api_cosmic_proto_depIdxs = []int32{
 	2,  // 0: cosmic.Session.player:type_name -> cosmic.Player
 	6,  // 1: cosmic.State.ships:type_name -> cosmic.Ship
-	0,  // 2: cosmic.Meta.Register:input_type -> cosmic.Name
-	1,  // 3: cosmic.Meta.Profile:input_type -> cosmic.Token
-	4,  // 4: cosmic.Lobby.Create:input_type -> cosmic.Request
-	4,  // 5: cosmic.Lobby.Get:input_type -> cosmic.Request
-	4,  // 6: cosmic.Lobby.Join:input_type -> cosmic.Request
-	4,  // 7: cosmic.Lobby.Start:input_type -> cosmic.Request
-	4,  // 8: cosmic.Lobby.Close:input_type -> cosmic.Request
-	5,  // 9: cosmic.Game.Create:input_type -> cosmic.Room
-	4,  // 10: cosmic.Game.Get:input_type -> cosmic.Request
-	4,  // 11: cosmic.Game.Move:input_type -> cosmic.Request
-	3,  // 12: cosmic.Meta.Register:output_type -> cosmic.Session
-	2,  // 13: cosmic.Meta.Profile:output_type -> cosmic.Player
-	5,  // 14: cosmic.Lobby.Create:output_type -> cosmic.Room
-	5,  // 15: cosmic.Lobby.Get:output_type -> cosmic.Room
-	5,  // 16: cosmic.Lobby.Join:output_type -> cosmic.Room
-	7,  // 17: cosmic.Lobby.Start:output_type -> cosmic.State
-	5,  // 18: cosmic.Lobby.Close:output_type -> cosmic.Room
-	7,  // 19: cosmic.Game.Create:output_type -> cosmic.State
-	7,  // 20: cosmic.Game.Get:output_type -> cosmic.State
-	7,  // 21: cosmic.Game.Move:output_type -> cosmic.State
-	12, // [12:22] is the sub-list for method output_type
-	2,  // [2:12] is the sub-list for method input_type
-	2,  // [2:2] is the sub-list for extension type_name
-	2,  // [2:2] is the sub-list for extension extendee
-	0,  // [0:2] is the sub-list for field type_name
+	2,  // 2: cosmic.Ranking.players:type_name -> cosmic.Player
+	9,  // 3: cosmic.HistoryPage.turns:type_name -> cosmic.Turn
+	0,  // 4: cosmic.Meta.Register:input_type -> cosmic.Name
+	1,  // 5: cosmic.Meta.Profile:input_type -> cosmic.Token
+	1,  // 6: cosmic.Meta.Leaders:input_type -> cosmic.Token
+	4,  // 7: cosmic.Lobby.Create:input_type -> cosmic.Request
+	4,  // 8: cosmic.Lobby.Get:input_type -> cosmic.Request
+	4,  // 9: cosmic.Lobby.Join:input_type -> cosmic.Request
+	4,  // 10: cosmic.Lobby.Leave:input_type -> cosmic.Request
+	4,  // 11: cosmic.Lobby.Start:input_type -> cosmic.Request
+	4,  // 12: cosmic.Lobby.Close:input_type -> cosmic.Request
+	5,  // 13: cosmic.Game.Create:input_type -> cosmic.Room
+	4,  // 14: cosmic.Game.Get:input_type -> cosmic.Request
+	4,  // 15: cosmic.Game.Move:input_type -> cosmic.Request
+	4,  // 16: cosmic.Game.History:input_type -> cosmic.Request
+	3,  // 17: cosmic.Meta.Register:output_type -> cosmic.Session
+	2,  // 18: cosmic.Meta.Profile:output_type -> cosmic.Player
+	8,  // 19: cosmic.Meta.Leaders:output_type -> cosmic.Ranking
+	5,  // 20: cosmic.Lobby.Create:output_type -> cosmic.Room
+	5,  // 21: cosmic.Lobby.Get:output_type -> cosmic.Room
+	5,  // 22: cosmic.Lobby.Join:output_type -> cosmic.Room
+	5,  // 23: cosmic.Lobby.Leave:output_type -> cosmic.Room
+	7,  // 24: cosmic.Lobby.Start:output_type -> cosmic.State
+	5,  // 25: cosmic.Lobby.Close:output_type -> cosmic.Room
+	7,  // 26: cosmic.Game.Create:output_type -> cosmic.State
+	7,  // 27: cosmic.Game.Get:output_type -> cosmic.State
+	7,  // 28: cosmic.Game.Move:output_type -> cosmic.State
+	10, // 29: cosmic.Game.History:output_type -> cosmic.HistoryPage
+	17, // [17:30] is the sub-list for method output_type
+	4,  // [4:17] is the sub-list for method input_type
+	4,  // [4:4] is the sub-list for extension type_name
+	4,  // [4:4] is the sub-list for extension extendee
+	0,  // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_api_cosmic_proto_init() }
@@ -590,7 +778,7 @@ func file_api_cosmic_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_cosmic_proto_rawDesc), len(file_api_cosmic_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   3,
 		},
