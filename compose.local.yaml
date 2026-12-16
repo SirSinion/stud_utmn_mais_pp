@@ -1,0 +1,46 @@
+# Shared loopback for Docker hosts with blocked inter-container traffic.
+x-env: &env
+  META: 127.0.0.1:50051
+  LOBBY: 127.0.0.1:50052
+  GAME: 127.0.0.1:50053
+  KAFKA: 127.0.0.1:9092
+  REDIS: 127.0.0.1:6379
+
+services:
+  redis:
+    ports: ["127.0.0.1:8080:8080", "127.0.0.1:8081:8081"]
+  meta-db:
+    network_mode: service:redis
+  game-db:
+    network_mode: service:redis
+    environment: {PGPORT: 5433}
+  kafka:
+    network_mode: service:redis
+    environment:
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://127.0.0.1:9092
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@127.0.0.1:9093
+  meta:
+    network_mode: service:redis
+    environment:
+      <<: *env
+      DATABASE_URL: postgres://postgres:local@127.0.0.1/postgres?sslmode=disable
+  lobby:
+    network_mode: service:redis
+    environment:
+      <<: *env
+      GRPC_ADDR: ":50052"
+  game:
+    network_mode: service:redis
+    ports: !reset []
+    environment:
+      <<: *env
+      GRPC_ADDR: ":50053"
+      DATABASE_URL: postgres://postgres:local@127.0.0.1:5433/postgres?sslmode=disable
+  gateway:
+    network_mode: service:redis
+    ports: !reset []
+    environment: *env
+  check:
+    profiles: [test]
+    network_mode: service:redis
+    build: {context: ., args: {SERVICE: check}}
