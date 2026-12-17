@@ -1,0 +1,205 @@
+openapi: 3.0.3
+info:
+  title: Cosmic Encounter API
+  version: 1.0.0
+servers:
+  - url: /
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: {type: string}
+    Player:
+      type: object
+      properties:
+        id: {type: string}
+        name: {type: string}
+        wins: {type: integer}
+    Session:
+      type: object
+      properties:
+        token: {type: string}
+        player: {$ref: '#/components/schemas/Player'}
+    Room:
+      type: object
+      properties:
+        id: {type: string}
+        players: {type: array, items: {type: string}}
+        started: {type: boolean}
+    Ship:
+      type: object
+      properties:
+        player: {type: string}
+        energy: {type: integer}
+        signals: {type: integer}
+    State:
+      type: object
+      properties:
+        id: {type: string}
+        ships: {type: array, items: {$ref: '#/components/schemas/Ship'}}
+        turn: {type: integer}
+        winner: {type: string}
+        price: {type: integer}
+    Turn:
+      type: object
+      properties:
+        number: {type: integer}
+        player: {type: string}
+        action: {type: string}
+        energy: {type: integer}
+        signals: {type: integer}
+    HistoryPage:
+      type: object
+      properties:
+        turns: {type: array, items: {$ref: '#/components/schemas/Turn'}}
+    Ranking:
+      type: object
+      properties:
+        players: {type: array, items: {$ref: '#/components/schemas/Player'}}
+paths:
+  /players:
+    post:
+      summary: Register guest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: {type: string}
+      responses:
+        '200':
+          description: Session
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Session'}
+  /me:
+    get:
+      summary: Current player
+      security: [{bearer: []}]
+      responses:
+        '200':
+          description: Player
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Player'}
+  /leaders:
+    get:
+      summary: Leaderboard
+      security: [{bearer: []}]
+      responses:
+        '200':
+          description: Ranking
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Ranking'}
+  /rooms:
+    post:
+      summary: Create room
+      security: [{bearer: []}]
+      responses:
+        '200':
+          description: Room
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Room'}
+  /rooms/{id}:
+    get:
+      summary: Get room
+      security: [{bearer: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Room
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Room'}
+  /rooms/{id}/join:
+    post:
+      summary: Join room
+      security: [{bearer: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Room
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Room'}
+  /rooms/{id}/leave:
+    post:
+      summary: Leave room
+      security: [{bearer: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Room
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Room'}
+  /rooms/{id}/start:
+    post:
+      summary: Start game
+      security: [{bearer: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: State
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/State'}
+  /games/{id}:
+    get:
+      summary: Get game state
+      security: [{bearer: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: State
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/State'}
+  /games/{id}/history:
+    get:
+      summary: Game history
+      security: [{bearer: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: History
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/HistoryPage'}
+  /games/{id}/moves:
+    post:
+      summary: Make move
+      security: [{bearer: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: {type: string, enum: [scan, charge]}
+      responses:
+        '200':
+          description: State
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/State'}

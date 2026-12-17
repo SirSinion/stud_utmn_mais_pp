@@ -22,6 +22,9 @@ func handle(fn endpoint) http.HandlerFunc {
 
 func Router(meta api.MetaClient, lobby api.LobbyClient, game api.GameClient) http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /docs", docsPage)
+	mux.HandleFunc("GET /docs/", docsPage)
+	mux.HandleFunc("GET /docs/openapi.yaml", docsSpec)
 	mux.HandleFunc("POST /players", register(meta))
 	mux.HandleFunc("GET /me", session(meta.Profile))
 	mux.HandleFunc("GET /leaders", session(meta.Leaders))
