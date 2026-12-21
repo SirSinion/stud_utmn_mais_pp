@@ -1,10 +1,4 @@
-package game
-
-import (
-	"cosmic/api"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
-)
+package domain
 
 const (
 	maxEnergy      = 6
@@ -12,13 +6,13 @@ const (
 	winningSignals = 4
 )
 
-func applyAction(s *api.State, ship *api.Ship, action string) error {
+func applyAction(s *State, ship *Ship, action string) error {
 	switch action {
 	case "charge":
 		ship.Energy = min(maxEnergy, ship.Energy+chargeAmount)
 	case "scan":
 		if ship.Energy < s.Price {
-			return status.Error(codes.FailedPrecondition, "not enough energy")
+			return ErrEnergy
 		}
 		ship.Energy -= s.Price
 		ship.Signals++
@@ -26,7 +20,7 @@ func applyAction(s *api.State, ship *api.Ship, action string) error {
 			s.Winner = ship.Player
 		}
 	default:
-		return status.Error(codes.InvalidArgument, "use scan or charge")
+		return ErrAction
 	}
 	return nil
 }

@@ -1,18 +1,20 @@
-package game
+package domain
 
 import (
+	"reflect"
+	"slices"
 	"testing"
-
-	"cosmic/api"
-	"google.golang.org/protobuf/proto"
 )
 
 func TestTurnOrderAndHistory(t *testing.T) {
 	players := []string{"a", "b", "c", "d"}
-	s := New(&api.Room{Id: "room", Players: players})
+	s, err := New("room", players)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for i := range 8 {
 		player := players[i%len(players)]
-		entry, err := playTurn(s, player, "charge")
+		entry, err := s.Move(player, "charge")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -30,11 +32,15 @@ func TestTurnOrderAndHistory(t *testing.T) {
 }
 
 func TestRejectedScan(t *testing.T) {
-	s := New(&api.Room{Players: []string{"a", "b"}})
+	s, err := New("room", []string{"a", "b"})
+	if err != nil {
+		t.Fatal(err)
+	}
 	s.Price = 3
-	before := proto.Clone(s)
-	turn, err := playTurn(s, "a", "scan")
-	if err == nil || turn != nil || !proto.Equal(before, s) {
+	before := *s
+	before.Ships = slices.Clone(s.Ships)
+	turn, err := s.Move("a", "scan")
+	if err == nil || turn != nil || !reflect.DeepEqual(before, *s) {
 		t.Fatal("rejected scan changed state or produced history")
 	}
 }
