@@ -7,6 +7,7 @@ import (
 
 	"cosmic/api"
 	"cosmic/internal/app"
+
 	"github.com/segmentio/kafka-go"
 )
 
@@ -27,6 +28,7 @@ func Run(broker string, results Results, lobby api.LobbyClient) {
 		}
 	}
 }
+
 func publish(ctx context.Context, w *kafka.Writer, results Results, lobby api.LobbyClient) error {
 	id, winner, err := results.Pending(ctx)
 	if err != nil || id == "" {

@@ -2,11 +2,13 @@ package storage
 
 import (
 	"context"
-	"cosmic/api"
 	"slices"
+
+	"cosmic/internal/game/domain"
+	"cosmic/internal/game/service"
 )
 
-func (g Games) Update(ctx context.Context, id string, apply func(*api.State) (*api.Turn, error)) (*api.State, error) {
+func (g Games) Update(ctx context.Context, id string, apply service.ApplyTurn) (*domain.State, error) {
 	tx, err := g.DB.Begin(ctx)
 	if err != nil {
 		return nil, err
@@ -31,15 +33,15 @@ func (g Games) Update(ctx context.Context, id string, apply func(*api.State) (*a
 	return state, tx.Commit(ctx)
 }
 
-func (g Games) History(ctx context.Context, id string) ([]*api.Turn, error) {
+func (g Games) History(ctx context.Context, id string) ([]*domain.Turn, error) {
 	rows, err := g.DB.Query(ctx, "SELECT entry FROM turns WHERE game=$1 ORDER BY number DESC LIMIT 100", id)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var turns []*api.Turn
+	var turns []*domain.Turn
 	for rows.Next() {
-		entry := new(api.Turn)
+		entry := new(domain.Turn)
 		if err := rows.Scan(entry); err != nil {
 			return nil, err
 		}
