@@ -18,11 +18,11 @@
 - `gateway/router.go` связывает REST с gRPC. Проверка токена и разбор тела запроса вынесены в `auth.go` и `body.go`.
 - `meta/register.go` проверяет имя и выдаёт сессию. В `meta/service.go` находятся профиль и рейтинг, в `meta/consumer` — обработка побед из Kafka.
 - `lobby/room.go` задаёт правила комнаты. В `lobby/service.go` находятся сценарии работы с комнатой и вызов Game.
-- `game/rules.go` задаёт правила ходов. В `game/service.go` проверяется доступ к партии и формируется запись о ходе. Отправкой результатов занимается `game/publisher`.
+- В `game/create.go` создаётся партия, в `game/service.go` проверяется доступ. `game/turn.go` проверяет очерёдность и формирует запись о ходе, а `game/rules.go` применяет действие игрока. Отправкой результатов занимается `game/publisher`.
 
 Внутри Meta, Lobby и Game каталог `transport` содержит обработчики запросов,
 а `storage` — операции с базами данных. Например, ход проходит через
-`game/transport/grpc.go` или `game/transport/socket.go` в `game/service.go`.
+`game/transport/grpc.go` или `game/transport/socket.go` в `game/turn.go`.
 В `game/storage/turns.go` состояние блокируется на время проверки правил,
 затем состояние и запись журнала сохраняются одной транзакцией.
 
