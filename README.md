@@ -15,10 +15,28 @@
 В `cmd/<сервис>/main.go` подключаются зависимости и запускаются серверы.
 Код каждого сервиса лежит в своём каталоге внутри `internal`.
 
-- `gateway/router.go` связывает REST с gRPC. Проверка токена и разбор тела запроса вынесены в `auth.go` и `body.go`.
-- `meta/register.go` проверяет имя и выдаёт сессию. В `meta/service.go` находятся профиль и рейтинг, в `meta/consumer` — обработка побед из Kafka.
-- `lobby/room.go` задаёт правила комнаты. В `lobby/service.go` находятся сценарии работы с комнатой и вызов Game.
-- `game` содержит правила партии и код игрового сервера.
+### API Gateway
+
+Маршруты REST находятся в `gateway/transport/httpapi/router.go`. В этом же
+пакете `auth.go` проверяет сессию через Meta, `body.go` разбирает запросы,
+а `reply.go` переводит ответы и ошибки gRPC в HTTP.
+Пакет `gateway/docs` отдаёт [Swagger UI](http://127.0.0.1:8080/docs)
+и встроенную спецификацию [OpenAPI](internal/gateway/docs/openapi.yaml).
+
+### Meta и Lobby
+
+| Пакет | Meta | Lobby |
+|---|---|---|
+| `domain` | Игрок, сессия, проверка имени | Комната, состав, права ведущего и условия старта |
+| `service` | Регистрация, профиль и рейтинг | Создание комнаты, вход, выход, старт и закрытие |
+| `storage` | Профили и победы в PostgreSQL, сессии в Redis | Чтение и атомарное обновление комнат в Redis |
+| `transport/grpcapi` | Обработка запросов Gateway | Обработка запросов Gateway и Game, вызов Game при старте |
+
+Победы из Kafka обрабатывает `meta/consumer`. Для изменения правил комнаты
+откройте [lobby/domain/room.go](internal/lobby/domain/room.go), для изменения
+требований к имени — [meta/domain/player.go](internal/meta/domain/player.go).
+Оба пакета можно проверить без Docker командой
+`go test ./internal/meta/domain ./internal/lobby/domain`.
 
 ### Как устроен Game Service
 
