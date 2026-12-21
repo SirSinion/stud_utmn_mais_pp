@@ -1,4 +1,4 @@
-package gateway
+package httpapi
 
 import (
 	"context"
@@ -6,6 +6,8 @@ import (
 	"time"
 
 	"cosmic/api"
+	"cosmic/internal/gateway/docs"
+
 	"google.golang.org/protobuf/proto"
 )
 
@@ -22,9 +24,7 @@ func handle(fn endpoint) http.HandlerFunc {
 
 func Router(meta api.MetaClient, lobby api.LobbyClient, game api.GameClient) http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /docs", docsPage)
-	mux.HandleFunc("GET /docs/", docsPage)
-	mux.HandleFunc("GET /docs/openapi.yaml", docsSpec)
+	docs.Register(mux)
 	mux.HandleFunc("POST /players", register(meta))
 	mux.HandleFunc("GET /me", session(meta.Profile))
 	mux.HandleFunc("GET /leaders", session(meta.Leaders))
@@ -35,6 +35,6 @@ func Router(meta api.MetaClient, lobby api.LobbyClient, game api.GameClient) htt
 	mux.HandleFunc("POST /rooms/{id}/start", authorized(meta, lobby.Start))
 	mux.HandleFunc("GET /games/{id}", authorized(meta, game.Get))
 	mux.HandleFunc("GET /games/{id}/history", authorized(meta, game.History))
-	mux.HandleFunc("POST /games/{id}/moves", authorized(meta, game.Move, move))
+	mux.HandleFunc("POST /games/{id}/moves", playMove(meta, game))
 	return mux
 }

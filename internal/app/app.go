@@ -2,8 +2,7 @@ package app
 
 import (
 	"context"
-	"crypto/rand"
-	"encoding/hex"
+	"errors"
 	"log"
 	"net"
 	"os"
@@ -12,21 +11,19 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
-	"google.golang.org/grpc/status"
 )
 
 const Topic = "game-finished"
 
-func ID() string { var b [16]byte; rand.Read(b[:]); return hex.EncodeToString(b[:]) }
-
 func Redis() *redis.Client { return redis.NewClient(&redis.Options{Addr: os.Getenv("REDIS")}) }
+
+var ErrInvalidSession = errors.New("invalid session")
 
 func Authenticate(ctx context.Context, r *redis.Client, token string) (string, error) {
 	id, err := r.Get(ctx, "session:"+token).Result()
 	if err == redis.Nil {
-		return "", status.Error(codes.Unauthenticated, "invalid session")
+		return "", ErrInvalidSession
 	}
 	return id, err
 }

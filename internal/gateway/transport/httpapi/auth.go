@@ -1,4 +1,4 @@
-package gateway
+package httpapi
 
 import (
 	"context"
@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"cosmic/api"
+
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -32,21 +33,23 @@ func session[T proto.Message](call rpc[*api.Token, T]) http.HandlerFunc {
 	})
 }
 
-func authorized[T proto.Message](meta api.MetaClient, call rpc[*api.Request, T], parse ...func(*http.Request, *api.Request) error) http.HandlerFunc {
+func playerRequest(ctx context.Context, r *http.Request, meta api.MetaClient) (*api.Request, error) {
+	t, err := token(r)
+	if err != nil {
+		return nil, err
+	}
+	player, err := meta.Profile(ctx, t)
+	if err != nil {
+		return nil, err
+	}
+	return &api.Request{Player: player.Id, Id: r.PathValue("id")}, nil
+}
+
+func authorized[T proto.Message](meta api.MetaClient, call rpc[*api.Request, T]) http.HandlerFunc {
 	return handle(func(ctx context.Context, r *http.Request) (proto.Message, error) {
-		t, err := token(r)
+		in, err := playerRequest(ctx, r, meta)
 		if err != nil {
 			return nil, err
-		}
-		player, err := meta.Profile(ctx, t)
-		if err != nil {
-			return nil, err
-		}
-		in := &api.Request{Player: player.Id, Id: r.PathValue("id")}
-		for _, read := range parse {
-			if err := read(r, in); err != nil {
-				return nil, err
-			}
 		}
 		return call(ctx, in)
 	})

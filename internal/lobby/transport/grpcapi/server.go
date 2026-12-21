@@ -1,31 +1,45 @@
-package transport
+package grpcapi
 
 import (
 	"context"
+
 	"cosmic/api"
-	"cosmic/internal/lobby"
+	"cosmic/internal/lobby/service"
 )
 
 type Server struct {
 	api.UnimplementedLobbyServer
-	Service lobby.Service
+	Service service.Service
+	Game    api.GameClient
 }
 
 func (s Server) Create(ctx context.Context, in *api.Request) (*api.Room, error) {
-	return s.Service.Create(ctx, in.Player)
+	return response(s.Service.Create(ctx, in.Player))
 }
+
 func (s Server) Get(ctx context.Context, in *api.Request) (*api.Room, error) {
-	return s.Service.Rooms.Get(ctx, in.Id)
+	return response(s.Service.Get(ctx, in.Id))
 }
+
 func (s Server) Join(ctx context.Context, in *api.Request) (*api.Room, error) {
-	return s.Service.Join(ctx, in.Id, in.Player)
+	return response(s.Service.Join(ctx, in.Id, in.Player))
 }
+
 func (s Server) Leave(ctx context.Context, in *api.Request) (*api.Room, error) {
-	return s.Service.Leave(ctx, in.Id, in.Player)
+	return response(s.Service.Leave(ctx, in.Id, in.Player))
 }
+
 func (s Server) Start(ctx context.Context, in *api.Request) (*api.State, error) {
-	return s.Service.Start(ctx, in.Id, in.Player)
+	room, err := response(s.Service.Start(ctx, in.Id, in.Player))
+	if err != nil {
+		return nil, err
+	}
+	return s.Game.Create(ctx, room)
 }
+
 func (s Server) Close(ctx context.Context, in *api.Request) (*api.Room, error) {
-	return &api.Room{Id: in.Id}, s.Service.Rooms.Delete(ctx, in.Id)
+	if err := s.Service.Close(ctx, in.Id); err != nil {
+		return nil, rpcError(err)
+	}
+	return &api.Room{Id: in.Id}, nil
 }

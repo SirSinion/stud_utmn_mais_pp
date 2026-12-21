@@ -1,4 +1,4 @@
-package gateway
+package docs
 
 import (
 	_ "embed"
@@ -15,12 +15,18 @@ const docs = `<!doctype html><html><head><meta charset="utf-8"><title>Cosmic API
 <script>SwaggerUIBundle({url:'/docs/openapi.yaml',dom_id:'#ui'})</script>
 </body></html>`
 
-func docsPage(w http.ResponseWriter, _ *http.Request) {
+func page(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Write([]byte(docs))
 }
 
-func docsSpec(w http.ResponseWriter, _ *http.Request) {
+func specification(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/yaml")
 	w.Write(spec)
+}
+
+func Register(mux *http.ServeMux) {
+	mux.HandleFunc("GET /docs", page)
+	mux.HandleFunc("GET /docs/", page)
+	mux.HandleFunc("GET /docs/openapi.yaml", specification)
 }
