@@ -2,6 +2,7 @@ package game
 
 import (
 	"context"
+
 	"cosmic/api"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -14,16 +15,6 @@ type Games interface {
 	History(context.Context, string) ([]*api.Turn, error)
 }
 type Service struct{ Games Games }
-
-func (s Service) Create(ctx context.Context, r *api.Room) (*api.State, error) {
-	if len(r.Players) < 2 || len(r.Players) > 4 {
-		return nil, status.Error(codes.InvalidArgument, "need 2–4 players")
-	}
-	if err := s.Games.Create(ctx, New(r)); err != nil {
-		return nil, err
-	}
-	return s.Get(ctx, r.Id, r.Players[0])
-}
 
 func (s Service) Get(ctx context.Context, id, player string) (*api.State, error) {
 	state, err := s.Games.Get(ctx, id)
@@ -43,14 +34,4 @@ func (s Service) History(ctx context.Context, id, player string) ([]*api.Turn, e
 		return nil, err
 	}
 	return s.Games.History(ctx, id)
-}
-
-func (s Service) Move(ctx context.Context, id, player, action string) (*api.State, error) {
-	return s.Games.Update(ctx, id, func(state *api.State) (*api.Turn, error) {
-		if err := Move(state, player, action); err != nil {
-			return nil, err
-		}
-		ship := state.Ships[int(state.Turn-1)%len(state.Ships)]
-		return &api.Turn{Number: state.Turn, Player: player, Action: action, Energy: ship.Energy, Signals: ship.Signals}, nil
-	})
 }
