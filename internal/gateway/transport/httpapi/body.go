@@ -1,14 +1,16 @@
-package gateway
+package httpapi
 
 import (
 	"context"
-	"cosmic/api"
 	"encoding/json"
+	"io"
+	"net/http"
+
+	"cosmic/api"
+
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
-	"io"
-	"net/http"
 )
 
 func decode(r *http.Request, out any) error {
@@ -30,11 +32,24 @@ func register(meta api.MetaClient) http.HandlerFunc {
 	})
 }
 
-func move(r *http.Request, in *api.Request) error {
+func decodeMove(r *http.Request, in *api.Request) error {
 	var body struct{ Action string }
 	if err := decode(r, &body); err != nil {
 		return err
 	}
 	in.Action = body.Action
 	return nil
+}
+
+func playMove(meta api.MetaClient, game api.GameClient) http.HandlerFunc {
+	return handle(func(ctx context.Context, r *http.Request) (proto.Message, error) {
+		in, err := playerRequest(ctx, r, meta)
+		if err != nil {
+			return nil, err
+		}
+		if err := decodeMove(r, in); err != nil {
+			return nil, err
+		}
+		return game.Move(ctx, in)
+	})
 }
