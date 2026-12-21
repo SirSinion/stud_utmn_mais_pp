@@ -2,10 +2,12 @@ package consumer
 
 import (
 	"context"
-	"cosmic/internal/app"
-	"github.com/segmentio/kafka-go"
 	"log"
 	"time"
+
+	"cosmic/internal/app"
+
+	"github.com/segmentio/kafka-go"
 )
 
 type RecordWin func(context.Context, string, string) error
