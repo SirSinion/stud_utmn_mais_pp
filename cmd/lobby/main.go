@@ -1,19 +1,21 @@
 package main
 
 import (
-	"context"
 	"cosmic/api"
 	"cosmic/internal/app"
-	"cosmic/internal/lobby"
+	"cosmic/internal/lobby/service"
 	"cosmic/internal/lobby/storage"
-	"cosmic/internal/lobby/transport"
+	"cosmic/internal/lobby/transport/grpcapi"
+
 	"google.golang.org/grpc"
 )
 
 func main() {
-	game := api.NewGameClient(app.Dial("GAME"))
-	service := lobby.Service{Rooms: storage.Rooms{Redis: app.Redis()}, StartGame: func(ctx context.Context, r *api.Room) (*api.State, error) { return game.Create(ctx, r) }}
+	rooms := storage.Rooms{Redis: app.Redis()}
 	server := grpc.NewServer()
-	api.RegisterLobbyServer(server, transport.Server{Service: service})
+	api.RegisterLobbyServer(server, grpcapi.Server{
+		Service: service.Service{Rooms: rooms},
+		Game:    api.NewGameClient(app.Dial("GAME")),
+	})
 	app.Serve(server)
 }
